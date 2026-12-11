@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مأموریت عشق آیناز 💗</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Tahoma, sans-serif;
+    background: linear-gradient(145deg, #ffe0ec, #f7c5df, #e9c8ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: #743451;
+}
+
+.hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.heart {
+    position: absolute;
+    bottom: -40px;
+    animation: floatUp linear forwards;
+    opacity: .7;
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+    }
+    15% { opacity: .8; }
+    100% {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+.card {
+    position: relative;
+    z-index: 2;
+    width: min(90%, 420px);
+    padding: 32px 23px;
+    text-align: center;
+    border-radius: 28px;
+    background: rgba(255,255,255,.76);
+    backdrop-filter: blur(12px);
+    border: 2px solid rgba(255,255,255,.8);
+    box-shadow: 0 15px 45px rgba(174, 79, 125, .2);
+    animation: appear .7s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.top {
+    font-size: 13px;
+    color: #c05d8b;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+}
+
+.big-heart {
+    font-size: 65px;
+    animation: beat 1.2s infinite;
+    display: inline-block;
+}
+
+@keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.17); }
+}
+
+h1 {
+    font-size: 25px;
+    margin: 15px 0;
+    color: #b33f76;
+}
+
+p {
+    font-size: 15px;
+    line-height: 2;
+    color: #87516a;
+}
+
+.progress {
+    height: 7px;
+    background: #f5d5e4;
+    border-radius: 20px;
+    margin: 22px 0;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 10%;
+    background: linear-gradient(90deg, #ff7eae, #bd64d8);
+    border-radius: 20px;
+    transition: width .5s ease;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+button {
+    flex: 1;
+    border: none;
+    border-radius: 16px;
+    padding: 15px 10px;
+    font-size: 17px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:active {
+    transform: scale(.94);
+}
+
+.yes {
+    background: linear-gradient(135deg, #ff78a9, #e64f91);
+    color: white;
+    box-shadow: 0 6px 15px #e64f9140;
+}
+
+.no {
+    background: #f5e0eb;
+    color: #a34d76;
+}
+
+.restart {
+    margin-top: 20px;
+    width: 100%;
+    background: #b95c91;
+    color: white;
+}
+
+.footer {
+    margin-top: 25px;
+    font-size: 11px;
+    color: #c17c9e;
+}
+
+.final-text {
+    font-size: 29px;
+    font-weight: bold;
+    color: #df4386;
+    line-height: 1.8;
+    animation: beat 1.2s infinite;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<main class="card" id="card">
+    <div class="top">SPECIAL LOVE MISSION 💗</div>
+
+    <div class="big-heart">💗</div>
+
+    <h1 id="title">سلام آیناز خانوم!</h1>
+
+    <p id="question">
+        یه مأموریت کوچولو برات آماده شده...
+        <br>
+        آماده‌ای شروع کنیم؟
+    </p>
+
+    <div class="progress">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="buttons" id="buttons">
+        <button class="yes" onclick="answer(true)">آره 😍</button>
+        <button class="no" onclick="answer(false)">نه 😒</button>
+    </div>
+
+    <button class="restart hidden" id="restart" onclick="startGame()">
+        دوباره بازی کنیم؟ 💗
+    </button>
+
+    <div class="footer">MADE WITH LOVE BY ARVIN ❤️</div>
+</main>
+
+<script>
+const title = document.getElementById("title");
+const question = document.getElementById("question");
+const buttons = document.getElementById("buttons");
+const progress = document.getElementById("progress");
+const restart = document.getElementById("restart");
+const card = document.getElementById("card");
+
+let current = "start";
+
+const game = {
+    start: {
+        title: "سلام آیناز خانوم! 💗",
+        question: "آماده‌ای یه ماجراجویی کوچولو رو شروع کنی؟ 🥹",
+        yes: "love",
+        no: "introNo",
+        step: 1
+    },
+
+    love: {
+        title: "یه سؤال مهم! 💞",
+        question: "آیناز، اروین رو دوست داری؟ 🥹",
+        yes: "notLove",
+        no: "loveMe",
+        step: 2
+    },
+
+    notLove: {
+        title: "عههههه! 😳",
+        question: "پس عاشقم نیستی؟ 🥹",
+        yes: "die",
+        no: "loveMe",
+        step: 3
+    },
+
+    loveMe: {
+        title: "خب پس بگو ببینم! 💗",
+        question: "پس عاشقمی؟ 🥹",
+        yes: "notCrazy",
+        no: "crazy",
+        step: 3
+    },
+
+    notCrazy: {
+        title: "عه! 😭",
+        question: "باش، پس روانیم نیستی 😞❤️",
+        ending: true,
+        message: "ولی من هنوز خیلی دوستت دارم! 🤣💗"
+    },
+
+    crazy: {
+        title: "یه سؤال دیگه! 🤨",
+        question: "پس روانیمی؟ 🥹",
+        yes: "die",
+        no: "die",
+        step: 4
+    },
+
+    die: {
+        title: "آخرین سؤال! ❤️‍🔥",
+        question: "پس می‌میری برام؟ 🥹",
+        yes: "final",
+        no: "sad",
+        step: 5
+    },
+
+    introNo: {
+        title: "باشه... 😞",
+        question: "هر وقت آماده بودی برگرد آیناز خانوم! 💗",
+        ending: true
+    },
+
+    sad: {
+        title: "باشه... 😞💔",
+        question: "ولی من هنوز دوستت دارم!",
+        ending: true,
+        message: "حالا یه بار دیگه فکر کن! 🥹"
+    },
+
+    final: {
+        title: "خدا نکنه خررررر! 🥹😒",
+        question: "منظورم اینه که خیلی دوستم داری، نه اینکه واقعاً بلایی سرت بیاد! 🤣❤️",
+        ending: true,
+        message: "تو به بالاترین درجه دوست داشتن رسیدی!"
+    }
+};
+
+function answer(value) {
+    const next = game[current][value ? "yes" : "no"];
+    show(next);
+}
+
+function show(id) {
+    current = id;
+    const item = game[id];
+
+    card.style.animation = "none";
+    void card.offsetWidth;
+    card.style.animation = "appear .5s ease";
+
+    title.textContent = item.title;
+    question.innerHTML = item.question.replace(/\n/g, "<br>");
+
+    progress.style.width = item.step
+        ? (item.step * 18) + "%"
+        : "100%";
+
+    if (item.ending) {
+        buttons.classList.add("hidden");
+        restart.classList.remove("hidden");
+
+        if (item.message) {
+            question.innerHTML += "<br><br>" + item.message;
+        }
+
+        if (id === "final") {
+            title.innerHTML = "🏆 تبریک آیناز! 🏆";
+            question.innerHTML += `
+                <div class="big-heart">❤️‍🔥</div>
+                <div class="final-text">میمیرم برات</div>
+                <p>این بالاترین درجه دوست داشتنه! 🥹</p>
+                <p>از طرف اروین، با کلی عشق 💗</p>
+            `;
+            confettiHearts();
+        }
+    } else {
+        buttons.classList.remove("hidden");
+        restart.classList.add("hidden");
+    }
+}
+
+function startGame() {
+    show("start");
+}
+
+function makeHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = ["💗", "💕", "💖", "❤️", "✨"][
+        Math.floor(Math.random() * 5)
+    ];
+
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (14 + Math.random() * 22) + "px";
+    heart.style.animationDuration = (5 + Math.random() * 5) + "s";
+
+    document.getElementById("hearts").appendChild(heart);
+
+    setTimeout(() => heart.remove(), 10000);
+}
+
+function confettiHearts() {
+    for (let i = 0; i < 30; i++) {
+        setTimeout(makeHeart, i * 100);
+    }
+}
+
+setInterval(makeHeart, 450);
+
+</script>
+</body>
+</html>
